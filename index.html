@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShaÉlite — Client E-Catalogue</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F4;
+            color: #141414;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        html.dark body {
+            background-color: #0E0E0D;
+            color: #F5F2EB;
+        }
+        .font-serif-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        .gold-bar {
+            background: linear-gradient(90deg, #9A7426 0%, #C9A84C 28%, #DFC276 52%, #B8933A 78%, #8F6B20 100%);
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #DFC276 0%, #C9A84C 45%, #B8933A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #DFC276 0%, #C9A84C 50%, #B8933A 100%);
+            color: #141414;
+        }
+        .gold-btn:hover {
+            filter: brightness(1.06);
+        }
+        .price-card {
+            background: #FFFFFF;
+            border: 1px solid #E5DAC1;
+            box-shadow: 0 10px 25px -10px rgba(20, 20, 20, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+        html.dark .price-card {
+            background: #171614;
+            border-color: rgba(201, 168, 76, 0.28);
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.45);
+        }
+        .price-card-featured {
+            background: #FFFFFF;
+            border: 2px solid #C9A84C;
+            box-shadow: 0 18px 36px -12px rgba(184, 147, 58, 0.28);
+        }
+        html.dark .price-card-featured {
+            background: #1B1915;
+            border-color: #C9A84C;
+        }
+        .price-card-dark {
+            background: linear-gradient(160deg, #1C1B18 0%, #141414 100%);
+            border: 2px solid #C9A84C;
+            box-shadow: 0 18px 36px -12px rgba(20, 20, 20, 0.35);
+        }
+        .price-card-gold {
+            background: linear-gradient(155deg, #FFFDF7 0%, #F7ECD2 55%, #EFE0B8 100%);
+            border: 2px solid #C9A84C;
+            box-shadow: 0 18px 36px -12px rgba(184, 147, 58, 0.35);
+        }
+        html.dark .price-card-gold {
+            background: linear-gradient(155deg, #2A2417 0%, #1F1B12 55%, #17140D 100%);
+            border-color: #DFC276;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Top Metallic Gold Bar -->
+    <div class="h-1.5 w-full gold-bar"></div>
+
+    <!-- Top Control Bar -->
+    <header class="bg-[#141414] border-b border-[#C9A84C]/40 px-4 sm:px-6 py-3 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl gold-bar flex items-center justify-center text-[#141414] font-serif-display font-bold text-lg shrink-0">S</div>
+                <div>
+                    <h1 class="font-serif-display text-lg sm:text-xl font-bold gold-text leading-none">ShaÉlite</h1>
+                    <p id="header-sub" class="text-[11px] text-[#DFD5BD]">E-Catalog Klien</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Language Switch -->
+                <div class="inline-flex bg-[#222222] p-1 rounded-xl border border-[#C9A84C]/35">
+                    <button type="button" id="btn-lang-id" onclick="setLang('id')" class="px-3 py-1 rounded-lg text-xs font-bold gold-btn transition">ID</button>
+                    <button type="button" id="btn-lang-en" onclick="setLang('en')" class="px-3 py-1 rounded-lg text-xs font-semibold text-[#DFD5BD] hover:text-white transition">EN</button>
+                </div>
+
+                <!-- Theme Switch -->
+                <div class="inline-flex bg-[#222222] p-1 rounded-xl border border-[#C9A84C]/35 gap-0.5">
+                    <button type="button" id="theme-system" onclick="setTheme('system')" title="System Theme"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#DFD5BD] hover:text-white transition">
+                        <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline" id="lbl-theme-system">Sistem</span>
+                    </button>
+                    <button type="button" id="theme-light" onclick="setTheme('light')" title="Light Mode"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#DFD5BD] hover:text-white transition">
+                        <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline" id="lbl-theme-light">Terang</span>
+                    </button>
+                    <button type="button" id="theme-dark" onclick="setTheme('dark')" title="Dark Mode"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#DFD5BD] hover:text-white transition">
+                        <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline" id="lbl-theme-dark">Gelap</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-[1260px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+
+        <!-- HERO: BRAND INTRO & CTA HOOK -->
+        <section class="relative overflow-hidden rounded-3xl bg-[#141414] border border-[#C9A84C]/45 px-6 sm:px-12 py-12 sm:py-16 text-center shadow-2xl">
+            <div class="max-w-3xl mx-auto space-y-5 relative z-10">
+                <!-- Brand Emblem -->
+                <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl gold-bar flex items-center justify-center text-[#141414] font-serif-display font-bold text-3xl sm:text-4xl shadow-lg">
+                    S
+                </div>
+                <div class="space-y-2">
+                    <h2 class="font-serif-display text-4xl sm:text-5xl font-bold gold-text tracking-wide leading-tight">ShaÉlite</h2>
+                    <p id="hero-kicker" class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em] text-[#DFC276]">
+                        Bespoke CV ATS &amp; Cover Letter Studio
+                    </p>
+                </div>
+
+                <!-- Intro Description -->
+                <p id="hero-desc" class="text-sm sm:text-base text-[#E5DEC9] max-w-2xl mx-auto leading-relaxed">
+                    Kami membantu merancang dokumen karier anti-template yang rapi, strategis, dan ramah sistem ATS — agar potensi terbaikmu langsung dilirik HRD.
+                </p>
+
+                <!-- Hook CTA -->
+                <div class="pt-2 space-y-4">
+                    <p id="hero-hook" class="font-serif-display italic text-xl sm:text-2xl text-white">
+                        Ready to Boost Your Career?
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="#pricelist-section" id="hero-cta-primary"
+                            class="px-6 py-3 rounded-xl text-xs sm:text-sm font-bold gold-btn shadow-md transition inline-flex items-center gap-2">
+                            <span>Lihat Daftar Paket</span>
+                            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="openOrderModal(currentLang === 'id' ? 'Konsultasi Gratis ShaÉlite' : 'Free Consultation — ShaÉlite')"
+                            id="hero-cta-secondary"
+                            class="px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-[#222222] text-[#DFC276] border border-[#C9A84C]/50 hover:bg-[#2f2d28] transition inline-flex items-center gap-2">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Konsultasi Gratis</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Trust Highlights -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-lg mx-auto pt-4 text-[11px] text-[#DFD5BD]">
+                    <div class="bg-[#1F1E1B] border border-[#C9A84C]/30 rounded-xl px-2 py-2.5">
+                        <p class="font-bold text-[#DFC276]" id="trust-1-title">Anti-Template</p>
+                        <p class="text-[10px] opacity-80" id="trust-1-sub">100% Custom</p>
+                    </div>
+                    <div class="bg-[#1F1E1B] border border-[#C9A84C]/30 rounded-xl px-2 py-2.5">
+                        <p class="font-bold text-[#DFC276]" id="trust-2-title">ATS-Ready</p>
+                        <p class="text-[10px] opacity-80" id="trust-2-sub">ID &amp; Global (EN)</p>
+                    </div>
+                    <div class="bg-[#1F1E1B] border border-[#C9A84C]/30 rounded-xl px-2 py-2.5">
+                        <p class="font-bold text-[#DFC276]" id="trust-3-title">PDF + DOCX</p>
+                        <p class="text-[10px] opacity-80" id="trust-3-sub">Siap Edit &amp; Kirim</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- SECTION 1: PAKET UTAMA (4 KARTU SEJAJAR)          -->
+        <!-- ================================================= -->
+        <section id="pricelist-section" class="scroll-mt-20">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-7">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-1.5 h-6 rounded-full gold-bar"></div>
+                    <h3 id="sec-bundles-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#141414] dark:text-[#FAF8F4]">Paket Utama (Signature Bundles)</h3>
+                </div>
+                <span id="sec-bundles-badge" class="text-xs font-medium text-[#8F6B20] dark:text-[#DFC276] bg-[#FAF6EB] dark:bg-[#1E1C17] border border-[#E5DAC1] dark:border-[#C9A84C]/35 px-3 py-1 rounded-full">
+                    ✨ Harga transparan &bull; Tanpa biaya tersembunyi
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
+
+                <!-- CARD 1: ESSENTIAL -->
+                <div class="price-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="mb-4">
+                            <span id="c1-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAF6EB] dark:bg-[#24211B] text-[#8F6B20] dark:text-[#DFC276] border border-[#E5DAC1] dark:border-[#C9A84C]/30">Basic</span>
+                            <h4 class="font-serif-display text-2xl font-bold text-[#141414] dark:text-white mt-2.5">Essential</h4>
+                            <p id="c1-sub" class="text-xs text-slate-500 dark:text-stone-400 italic mt-1 leading-relaxed"></p>
+                        </div>
+                        <ul id="c1-list" class="space-y-2.5 text-xs text-slate-700 dark:text-stone-300 mb-6"></ul>
+                    </div>
+                    <div class="pt-4 border-t border-[#F0E8D5] dark:border-[#C9A84C]/25 space-y-3">
+                        <div class="flex items-end justify-between">
+                            <div class="text-xs text-slate-500 dark:text-stone-400 space-y-0.5">
+                                <p>ID: <strong class="text-[#141414] dark:text-white text-lg font-bold">Rp35.000</strong></p>
+                                <p>EN: <strong class="text-[#9A7426] dark:text-[#DFC276] text-base font-bold">Rp50.000</strong></p>
+                            </div>
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">PDF + DOCX</span>
+                        </div>
+                        <button type="button" onclick="openOrderModal(currentLang === 'id' ? 'Paket Essential (ID Rp35k / EN Rp50k)' : 'Essential Package (ID Rp35k / EN Rp50k)')"
+                            class="btn-order-lbl w-full py-2.5 rounded-xl text-xs font-bold bg-[#141414] dark:bg-[#26241F] text-[#DFC276] border border-transparent dark:border-[#C9A84C]/40 hover:bg-[#2a2823] transition inline-flex items-center justify-center gap-1.5">
+                            <span>Order Now</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 2: SIGNATURE -->
+                <div class="price-card-featured rounded-2xl p-6 flex flex-col justify-between relative">
+                    <div class="absolute -top-3.5 left-6">
+                        <span id="c2-top-badge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full gold-btn shadow-md">
+                            ★ Recommended
+                        </span>
+                    </div>
+                    <div class="pt-1">
+                        <div class="mb-4">
+                            <span id="c2-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#141414] text-[#DFC276]">Best Seller</span>
+                            <h4 class="font-serif-display text-2xl font-bold text-[#141414] dark:text-white mt-2.5">Signature</h4>
+                            <p id="c2-sub" class="text-xs text-slate-500 dark:text-stone-400 italic mt-1 leading-relaxed"></p>
+                        </div>
+                        <ul id="c2-list" class="space-y-2.5 text-xs text-slate-700 dark:text-stone-300 mb-6"></ul>
+                    </div>
+                    <div class="pt-4 border-t border-[#E5DAC1] dark:border-[#C9A84C]/25 space-y-3">
+                        <div class="flex items-end justify-between">
+                            <div class="text-xs text-slate-500 dark:text-stone-400 space-y-0.5">
+                                <p>ID: <strong class="text-[#141414] dark:text-white text-lg font-bold">Rp75.000</strong></p>
+                                <p>EN: <strong class="text-[#9A7426] dark:text-[#DFC276] text-base font-bold">Rp95.000</strong></p>
+                            </div>
+                            <span class="text-[10px] font-bold text-[#9A7426] dark:text-[#DFC276] uppercase tracking-wider">PDF + DOCX</span>
+                        </div>
+                        <button type="button" onclick="openOrderModal(currentLang === 'id' ? 'Paket Signature (ID Rp75k / EN Rp95k)' : 'Signature Package (ID Rp75k / EN Rp95k)')"
+                            class="btn-order-lbl w-full py-2.5 rounded-xl text-xs font-bold gold-btn shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                            <span>Order Now</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 3: EXECUTIVE BILINGUAL -->
+                <div class="price-card-dark rounded-2xl p-6 flex flex-col justify-between text-[#FAF8F4]">
+                    <div>
+                        <div class="mb-4">
+                            <span id="c3-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#C9A84C]/20 text-[#DFC276] border border-[#C9A84C]/45">Executive</span>
+                            <h4 class="font-serif-display text-2xl font-bold text-white mt-2.5">Executive Bilingual</h4>
+                            <p id="c3-sub" class="text-xs text-[#DFD5BD] italic mt-1 leading-relaxed"></p>
+                        </div>
+                        <ul id="c3-list" class="space-y-2.5 text-xs text-[#E5DEC9] mb-6"></ul>
+                    </div>
+                    <div class="pt-4 border-t border-[#C9A84C]/35 space-y-3">
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-[#DFD5BD]">ID + EN Bundle</p>
+                                <p class="font-serif-display text-2xl font-bold gold-text">Rp135.000</p>
+                            </div>
+                            <span class="text-[10px] font-semibold text-[#DFC276] uppercase tracking-wider">PDF + DOCX</span>
+                        </div>
+                        <button type="button" onclick="openOrderModal(currentLang === 'id' ? 'Paket Executive Bilingual (Rp135.000)' : 'Executive Bilingual Package (Rp135.000)')"
+                            class="btn-order-lbl w-full py-2.5 rounded-xl text-xs font-bold gold-btn shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                            <span>Order Now</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 4: CAREER READY (GOLD EXCLUSIVE) -->
+                <div class="price-card-gold rounded-2xl p-6 flex flex-col justify-between relative">
+                    <div class="absolute -top-3.5 left-6">
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#141414] text-[#DFC276] border border-[#C9A84C]/60 shadow-md">
+                            👑 All-in-One
+                        </span>
+                    </div>
+                    <div class="pt-1">
+                        <div class="mb-4">
+                            <span id="c4-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/80 dark:bg-[#141414]/80 text-[#8F6B20] dark:text-[#DFC276] border border-[#C9A84C]/60">Siap Karier</span>
+                            <h4 class="font-serif-display text-2xl font-bold text-[#141414] dark:text-white mt-2.5">Career Ready</h4>
+                            <p id="c4-sub" class="text-xs text-[#5C4E2E] dark:text-[#DFD5BD] italic mt-1 leading-relaxed"></p>
+                        </div>
+                        <ul id="c4-list" class="space-y-2.5 text-xs text-[#2B2416] dark:text-[#EFE9D8] mb-6"></ul>
+                    </div>
+                    <div class="pt-4 border-t border-[#C9A84C]/40 space-y-3">
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-[#7A6840] dark:text-[#C9B990] line-through">Rp199.000</p>
+                                <p class="font-serif-display text-2xl font-bold text-[#141414] dark:text-[#DFC276]">Rp179.000</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-[#8F6B20] dark:text-[#DFC276] uppercase tracking-wider">PDF + DOCX</span>
+                        </div>
+                        <button type="button" onclick="openOrderModal(currentLang === 'id' ? 'Paket Career Ready All-in-One (Rp179.000)' : 'Career Ready All-in-One Package (Rp179.000)')"
+                            class="btn-order-lbl w-full py-2.5 rounded-xl text-xs font-bold bg-[#141414] text-[#DFC276] border border-[#C9A84C]/40 hover:bg-[#2a2823] transition inline-flex items-center justify-center gap-1.5">
+                            <span>Order Now</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- SECTION 2: LAYANAN SATUAN & ADD-ONS               -->
+        <!-- ================================================= -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="price-card rounded-2xl p-6 sm:p-7">
+                <div class="flex items-center gap-2.5 mb-5">
+                    <div class="w-1.5 h-5 rounded-full gold-bar"></div>
+                    <h3 id="sec-alacarte-title" class="font-serif-display text-xl font-bold text-[#141414] dark:text-white">Layanan Satuan &amp; LinkedIn</h3>
+                </div>
+                <div id="alacarte-list" class="divide-y divide-[#F3EDE0] dark:divide-[#C9A84C]/20 text-xs sm:text-sm"></div>
+            </div>
+
+            <div class="price-card rounded-2xl p-6 sm:p-7">
+                <div class="flex items-center gap-2.5 mb-5">
+                    <div class="w-1.5 h-5 rounded-full gold-bar"></div>
+                    <h3 id="sec-addons-title" class="font-serif-display text-xl font-bold text-[#141414] dark:text-white">Add-Ons (Tambahan)</h3>
+                </div>
+                <div id="addons-list" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs sm:text-sm"></div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- SECTION 3: ALUR PEMESANAN & RULES                 -->
+        <!-- ================================================= -->
+        <section class="bg-[#141414] rounded-2xl p-6 sm:p-7 border border-[#C9A84C]/50 text-[#FAF8F4] flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <p id="rules-title" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFC276]">Alur &amp; Ketentuan Pemesanan:</p>
+                <p id="rules-desc" class="text-xs sm:text-sm text-[#E5DEC9] leading-relaxed"></p>
+            </div>
+            <button type="button" onclick="openOrderModal(currentLang === 'id' ? 'Konsultasi Paket ShaÉlite' : 'ShaÉlite Package Consultation')"
+                class="shrink-0 px-5 py-3 rounded-xl text-xs font-bold gold-btn shadow-md transition inline-flex items-center justify-center gap-2">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span id="rules-cta">Konsultasi Gratis</span>
+            </button>
+        </section>
+    </main>
+
+    <!-- Branded Footer -->
+    <footer class="py-6 px-4 text-center border-t border-[#E5DAC1] dark:border-[#C9A84C]/25 bg-[#FAF6EB] dark:bg-[#141414]">
+        <p id="footer-text" class="font-serif-display italic text-xs sm:text-sm text-[#8F6B20] dark:text-[#DFC276]">
+            ShaÉlite — Dirancang dengan presisi untuk karier modern.
+        </p>
+    </footer>
+
+    <!-- Order Modal (WA / DM IG Template) -->
+    <div id="order-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#171614] rounded-3xl max-w-md w-full border border-[#DFC276] shadow-2xl overflow-hidden">
+            <div class="bg-[#141414] px-6 py-4 flex items-center justify-between border-b border-[#C9A84C]/40">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#DFC276]">Order ShaÉlite</p>
+                    <h4 id="modal-pkg-name" class="font-serif-display text-lg font-bold text-white leading-tight">Package</h4>
+                </div>
+                <button type="button" onclick="closeOrderModal()" class="text-[#DFD5BD] hover:text-white p-1.5 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label id="modal-msg-lbl" class="block text-[11px] font-bold uppercase tracking-wider text-[#9A7426] dark:text-[#DFC276] mb-1.5">Template Pesan Otomatis:</label>
+                    <textarea id="modal-msg" rows="5" class="w-full rounded-xl border border-[#E5DAC1] dark:border-[#C9A84C]/35 bg-[#FAF8F4] dark:bg-[#0E0E0D] p-3 text-xs text-slate-700 dark:text-stone-200 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/40"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a id="modal-wa-link" href="#" target="_blank" rel="noopener"
+                        class="py-3 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition inline-flex items-center justify-center gap-2 shadow-sm">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span id="modal-wa-lbl">Kirim via WhatsApp</span>
+                    </a>
+                    <button type="button" onclick="orderViaIG()"
+                        class="py-3 px-4 rounded-xl text-xs font-bold gold-btn transition inline-flex items-center justify-center gap-2 shadow-sm">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                        <span id="modal-ig-lbl">Copy &amp; Buka DM IG</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#141414] text-[#FAF8F4] border border-[#C9A84C]/60 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#DFC276]"></i>
+            <span id="toast-text">Siap!</span>
+        </div>
+    </div>
+
+    <script>
+        // Ganti dengan nomor WhatsApp (format 62...) & username Instagram aslimu
+        const WA_NUMBER = '6281234567890';
+        const IG_USERNAME = 'shaelite.studio';
+
+        let currentLang = 'id';
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const COPY = {
+            id: {
+                headerSub: 'E-Catalog Klien',
+                themeSystem: 'Sistem',
+                themeLight: 'Terang',
+                themeDark: 'Gelap',
+                heroKicker: 'Bespoke CV ATS & Cover Letter Studio',
+                heroDesc: 'Kami membantu merancang dokumen karier anti-template yang rapi, strategis, dan ramah sistem ATS — agar potensi terbaikmu langsung dilirik HRD.',
+                heroHook: 'Ready to Boost Your Career?',
+                heroCtaPrimary: 'Lihat Daftar Paket',
+                heroCtaSecondary: 'Konsultasi Gratis',
+                trust1Sub: '100% Custom',
+                trust2Sub: 'ID & Global (EN)',
+                trust3Sub: 'Siap Edit & Kirim',
+                secBundles: 'Paket Utama (Signature Bundles)',
+                secBundlesBadge: '✨ Harga transparan • Tanpa biaya tersembunyi',
+                c1Badge: 'Basic',
+                c1Sub: 'Cocok buat kamu yang sudah punya isi CV tapi formatnya masih berantakan.',
+                c1List: [
+                    ['✓', 'CV ATS-Friendly 1 halaman'],
+                    ['✓', 'Rapikan struktur, typo & EYD'],
+                    ['✓', 'File PDF + Word (.docx)'],
+                    ['✓', '1x revisi ringan'],
+                    ['—', 'Audit ATS tersedia di Add-On', true]
+                ],
+                c2TopBadge: '★ Recommended',
+                c2Badge: 'Best Seller',
+                c2Sub: 'Paket lengkap anti-template biar lamaran langsung siap kirim & dilirik HRD.',
+                c2List: [
+                    ['✓', '<strong>Full Rewrite</strong> CV ATS + keyword loker'],
+                    ['✓', '<strong>Cover Letter Custom</strong> (spesifik posisi)'],
+                    ['✓', '<strong>Free 1x Audit ATS Checker</strong> (ID/EN)'],
+                    ['✓', 'Draft body email & edit pas foto'],
+                    ['✓', '2x revisi • File PDF + DOCX']
+                ],
+                c3Badge: 'Executive',
+                c3Sub: 'Solusi lengkap 2 bahasa (ID & EN) untuk perusahaan multinasional & BUMN.',
+                c3List: [
+                    ['✓', 'CV ATS <strong>2 Bahasa (ID & EN)</strong>'],
+                    ['✓', 'Cover Letter Custom <strong>2 Bahasa</strong>'],
+                    ['✓', '<strong>Free Full Audit ATS Dual-Standard</strong>'],
+                    ['✓', 'Draft email + free edit pas foto'],
+                    ['✓', '3x revisi / sampai siap kirim']
+                ],
+                c4Badge: 'Siap Karier',
+                c4Sub: 'Paket terlengkap: CV ATS, Surat Lamaran & Optimasi LinkedIn terintegrasi.',
+                c4List: [
+                    ['✓', '<strong>CV ATS-Friendly</strong> + Cover Letter Custom'],
+                    ['✓', '<strong>Optimasi LinkedIn</strong> Terintegrasi'],
+                    ['✓', 'Hyperlink Aktif & QR Code'],
+                    ['✓', '<strong>Free Full Audit ATS Checker</strong>'],
+                    ['✓', 'Free Revisi Sampai Project Done']
+                ],
+                secAlaCarte: 'Layanan Satuan & LinkedIn',
+                alacarte: [
+                    ['Optimasi Profil LinkedIn', 'Headline, About, Experience & SEO Keyword', 'Rp75.000'],
+                    ['CV ATS Rewrite (ID / EN)', 'Include 1x Audit ATS Checker', '45k / 60k'],
+                    ['Custom Cover Letter (ID / EN)', 'Surat lamaran spesifik posisi target', '30k / 40k']
+                ],
+                secAddons: 'Add-Ons (Tambahan)',
+                addons: [
+                    ['Audit ATS + Laporan', '15k'],
+                    ['Proofreading (ID/EN)', '15k'],
+                    ['Translate CV (ID↔EN)', '25k'],
+                    ['Edit Pas Foto (4x6/3x4)', '10k'],
+                    ['Ekspres (< 12 Jam)', '+20k'],
+                    ['Revisi Tambahan', '10k']
+                ],
+                rulesTitle: 'Alur & Ketentuan Pemesanan:',
+                rulesDesc: '1. Pilih paket → <strong>Deal &amp; Terbit Invoice</strong> → DP min. <strong>50%</strong> (non-refundable) → Preview ber-watermark → Lunas 100% → File bersih dikirim.',
+                rulesCta: 'Konsultasi Gratis',
+                footer: 'ShaÉlite — Dirancang dengan presisi untuk karier modern.',
+                modalMsgLbl: 'Template Pesan Otomatis:',
+                modalWaLbl: 'Kirim via WhatsApp',
+                modalIgLbl: 'Copy & Buka DM IG'
+            },
+            en: {
+                headerSub: 'Client E-Catalogue',
+                themeSystem: 'System',
+                themeLight: 'Light',
+                themeDark: 'Dark',
+                heroKicker: 'Bespoke ATS Resume & Cover Letter Studio',
+                heroDesc: 'We craft bespoke, anti-template career documents designed to pass ATS screening and impress modern recruiters.',
+                heroHook: 'Ready to Boost Your Career?',
+                heroCtaPrimary: 'View Packages',
+                heroCtaSecondary: 'Free Consultation',
+                trust1Sub: '100% Custom',
+                trust2Sub: 'ID & Global (EN)',
+                trust3Sub: 'Editable & Ready',
+                secBundles: 'Signature Packages',
+                secBundlesBadge: '✨ Transparent pricing • No hidden fees',
+                c1Badge: 'Basic',
+                c1Sub: 'Ideal if you already have content and need clean, ATS-ready formatting.',
+                c1List: [
+                    ['✓', '1-page ATS-Friendly Resume'],
+                    ['✓', 'Clean structure, typo & grammar check'],
+                    ['✓', 'PDF + Editable Word (.docx)'],
+                    ['✓', '1x minor revision'],
+                    ['—', 'ATS Audit available as Add-On', true]
+                ],
+                c2TopBadge: '★ Recommended',
+                c2Badge: 'Best Seller',
+                c2Sub: 'Complete bespoke package crafted to stand out and pass recruiter screening.',
+                c2List: [
+                    ['✓', '<strong>Full Rewrite</strong> ATS Resume + job keywords'],
+                    ['✓', '<strong>Custom Cover Letter</strong> (role-specific)'],
+                    ['✓', '<strong>Free 1x ATS Audit</strong> (ID/EN)'],
+                    ['✓', 'Email draft & formal photo editing'],
+                    ['✓', '2x revisions • PDF + DOCX files']
+                ],
+                c3Badge: 'Executive',
+                c3Sub: 'Full bilingual package (ID & EN) for multinational firms & executive roles.',
+                c3List: [
+                    ['✓', '<strong>Bilingual ATS Resume</strong> (ID & EN)'],
+                    ['✓', '<strong>Bilingual Custom Cover Letter</strong>'],
+                    ['✓', '<strong>Free Dual-Standard ATS Audit</strong>'],
+                    ['✓', 'Email draft + free photo editing'],
+                    ['✓', '3x revisions until ready to apply']
+                ],
+                c4Badge: 'Career Ready',
+                c4Sub: 'All-in-one suite: ATS Resume, Custom Cover Letter & LinkedIn Optimization.',
+                c4List: [
+                    ['✓', '<strong>ATS-Friendly Resume</strong> + Custom Cover Letter'],
+                    ['✓', 'Integrated <strong>LinkedIn Optimization</strong>'],
+                    ['✓', 'Active Hyperlinks & QR Code'],
+                    ['✓', '<strong>Free Full ATS Checker Audit</strong>'],
+                    ['✓', 'Free Revisions Until Project Done']
+                ],
+                secAlaCarte: 'À La Carte Services & LinkedIn',
+                alacarte: [
+                    ['LinkedIn Profile Optimization', 'Headline, About, Experience & SEO Keywords', 'Rp75.000'],
+                    ['ATS Resume Rewrite (ID / EN)', 'Includes 1x ATS Checker Audit', '45k / 60k'],
+                    ['Custom Cover Letter (ID / EN)', 'Tailored letter for your target role', '30k / 40k']
+                ],
+                secAddons: 'Optional Add-Ons',
+                addons: [
+                    ['ATS Audit + Report', '15k'],
+                    ['Proofreading (ID/EN)', '15k'],
+                    ['CV Translation (ID↔EN)', '25k'],
+                    ['Formal Photo Edit', '10k'],
+                    ['Express (< 12 Hours)', '+20k'],
+                    ['Extra Revision', '10k']
+                ],
+                rulesTitle: 'Ordering Flow & Terms:',
+                rulesDesc: '1. Select package → <strong>Deal &amp; Invoice</strong> → Min. <strong>50% deposit</strong> (non-refundable) → Watermarked preview → 100% payment → Final clean files.',
+                rulesCta: 'Free Consultation',
+                footer: 'ShaÉlite — Crafted with precision for modern careers.',
+                modalMsgLbl: 'Auto Message Template:',
+                modalWaLbl: 'Send via WhatsApp',
+                modalIgLbl: 'Copy & Open IG DM'
+            }
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark' || (mode === 'system' && mediaQuery.matches);
+            document.documentElement.classList.toggle('dark', isDark);
+            ['system', 'light', 'dark'].forEach(key => {
+                const btn = document.getElementById(`theme-${key}`);
+                if (!btn) return;
+                btn.className = key === mode
+                    ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition gold-btn shadow-sm'
+                    : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#DFD5BD] hover:text-white transition';
+            });
+        }
+
+        function setTheme(mode) {
+            try { localStorage.setItem('shaelite_client_theme', mode); } catch {}
+            applyTheme(mode);
+        }
+
+        function renderList(elId, items, checkColorClass) {
+            document.getElementById(elId).innerHTML = items.map(([mark, text, muted]) =>
+                `<li class="flex items-start gap-2 ${muted ? 'text-slate-400 dark:text-stone-500' : ''}">
+                    <span class="${muted ? '' : checkColorClass} font-bold">${mark}</span>
+                    <span>${text}</span>
+                </li>`
+            ).join('');
+        }
+
+        function setLang(lang) {
+            currentLang = lang;
+            try { localStorage.setItem('shaelite_client_lang', lang); } catch {}
+            const c = COPY[lang] || COPY.id;
+            document.documentElement.lang = lang;
+
+            document.getElementById('btn-lang-id').className = lang === 'id'
+                ? 'px-3 py-1 rounded-lg text-xs font-bold gold-btn transition'
+                : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#DFD5BD] hover:text-white transition';
+            document.getElementById('btn-lang-en').className = lang === 'en'
+                ? 'px-3 py-1 rounded-lg text-xs font-bold gold-btn transition'
+                : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#DFD5BD] hover:text-white transition';
+
+            document.getElementById('header-sub').textContent = c.headerSub;
+            document.getElementById('lbl-theme-system').textContent = c.themeSystem;
+            document.getElementById('lbl-theme-light').textContent = c.themeLight;
+            document.getElementById('lbl-theme-dark').textContent = c.themeDark;
+
+            document.getElementById('hero-kicker').textContent = c.heroKicker;
+            document.getElementById('hero-desc').textContent = c.heroDesc;
+            document.getElementById('hero-hook').textContent = c.heroHook;
+            document.getElementById('hero-cta-primary').querySelector('span').textContent = c.heroCtaPrimary;
+            document.getElementById('hero-cta-secondary').querySelector('span').textContent = c.heroCtaSecondary;
+            document.getElementById('trust-1-sub').textContent = c.trust1Sub;
+            document.getElementById('trust-2-sub').textContent = c.trust2Sub;
+            document.getElementById('trust-3-sub').textContent = c.trust3Sub;
+
+            document.getElementById('sec-bundles-title').textContent = c.secBundles;
+            document.getElementById('sec-bundles-badge').textContent = c.secBundlesBadge;
+            document.getElementById('c1-badge').textContent = c.c1Badge;
+            document.getElementById('c1-sub').textContent = c.c1Sub;
+            document.getElementById('c2-top-badge').textContent = c.c2TopBadge;
+            document.getElementById('c2-badge').textContent = c.c2Badge;
+            document.getElementById('c2-sub').textContent = c.c2Sub;
+            document.getElementById('c3-badge').textContent = c.c3Badge;
+            document.getElementById('c3-sub').textContent = c.c3Sub;
+            document.getElementById('c4-badge').textContent = c.c4Badge;
+            document.getElementById('c4-sub').textContent = c.c4Sub;
+
+            renderList('c1-list', c.c1List, 'text-[#B8933A]');
+            renderList('c2-list', c.c2List, 'text-[#B8933A]');
+            renderList('c3-list', c.c3List, 'text-[#DFC276]');
+            renderList('c4-list', c.c4List, 'text-[#8F6B20] dark:text-[#DFC276]');
+
+            document.getElementById('sec-alacarte-title').textContent = c.secAlaCarte;
+            document.getElementById('alacarte-list').innerHTML = c.alacarte.map(([title, sub, price]) => `
+                <div class="flex justify-between items-center py-3 first:pt-0 last:pb-0">
+                    <div>
+                        <p class="font-bold text-[#141414] dark:text-white">${title}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-stone-400">${sub}</p>
+                    </div>
+                    <span class="font-bold text-[#9A7426] dark:text-[#DFC276] whitespace-nowrap ml-3">${price}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('sec-addons-title').textContent = c.secAddons;
+            document.getElementById('addons-list').innerHTML = c.addons.map(([label, price]) => `
+                <div class="flex justify-between items-center border-b border-[#F3EDE0] dark:border-[#C9A84C]/20 pb-2">
+                    <span class="text-slate-700 dark:text-stone-300 font-medium">${label}</span>
+                    <span class="font-bold text-[#141414] dark:text-white">${price}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('rules-title').textContent = c.rulesTitle;
+            document.getElementById('rules-desc').innerHTML = c.rulesDesc;
+            document.getElementById('rules-cta').textContent = c.rulesCta;
+            document.getElementById('footer-text').textContent = c.footer;
+
+            document.getElementById('modal-msg-lbl').textContent = c.modalMsgLbl;
+            document.getElementById('modal-wa-lbl').textContent = c.modalWaLbl;
+            document.getElementById('modal-ig-lbl').textContent = c.modalIgLbl;
+        }
+
+        function openOrderModal(pkgName) {
+            const msg = currentLang === 'id'
+                ? `Halo ShaÉlite! Saya tertarik memesan *${pkgName}*.\n\nNama:\nTarget Posisi:\nBahasa (ID/EN):\n\nMohon info alur selanjutnya ya, terima kasih!`
+                : `Hi ShaÉlite! I would like to order *${pkgName}*.\n\nName:\nTarget Role:\nLanguage (ID/EN):\n\nPlease share the next steps, thank you!`;
+
+            document.getElementById('modal-pkg-name').textContent = pkgName;
+            document.getElementById('modal-msg').value = msg;
+            document.getElementById('modal-wa-link').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+            document.getElementById('order-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        function orderViaIG() {
+            const text = document.getElementById('modal-msg').value;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(currentLang === 'id' ? 'Template disalin! Membuka Instagram...' : 'Template copied! Opening Instagram...');
+            } catch {}
+            document.body.removeChild(ta);
+            window.open(`https://ig.me/m/${IG_USERNAME}`, '_blank', 'noopener');
+        }
+
+        mediaQuery.addEventListener('change', () => {
+            const saved = localStorage.getItem('shaelite_client_theme') || 'system';
+            if (saved === 'system') applyTheme('system');
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            let savedTheme = 'system';
+            let savedLang = 'id';
+            try {
+                savedTheme = localStorage.getItem('shaelite_client_theme') || 'system';
+                savedLang = localStorage.getItem('shaelite_client_lang') || 'id';
+            } catch {}
+            setLang(savedLang);
+            applyTheme(savedTheme);
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
